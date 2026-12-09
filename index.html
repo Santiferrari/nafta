@@ -161,6 +161,19 @@ textarea.inp{min-height:110px;resize:vertical}
 .entre .w{display:flex;justify-content:space-between;gap:10px;font-size:14.5px}
 .entre .w span{color:var(--muted);white-space:nowrap}
 .entre .hoy{font-weight:600}
+.an-res{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:4px}
+.an-res div{background:var(--bg);border-radius:12px;padding:8px;font-size:11.5px;color:var(--muted);line-height:1.25}
+.an-res b{display:block;font-family:var(--display);font-size:18px;color:var(--ink);font-variant-numeric:tabular-nums}
+.an-res i{font-style:normal;font-size:11px}.an-res .up{color:var(--prot)}.an-res .dn{color:var(--warn)}
+.entre details{border:1px solid var(--line);border-radius:14px;padding:8px 10px}
+.entre summary{list-style:none;cursor:pointer}.entre summary::-webkit-details-marker{display:none}
+.entre summary .w{display:flex;justify-content:space-between;gap:10px;font-size:14.5px}
+.entre summary .w span{color:var(--muted);white-space:nowrap}
+.an-ex{display:flex;flex-direction:column;gap:6px;margin-top:8px;font-size:13.5px}
+.an-ex div{display:flex;justify-content:space-between;gap:8px}
+.an-ex span{color:var(--muted);text-align:right;white-space:nowrap}
+.an-pr{display:inline-block;background:var(--accent);color:var(--accent-ink);border-radius:6px;font-size:10.5px;font-weight:700;padding:1px 5px;margin-left:4px;vertical-align:1px}
+.an-up{color:var(--prot)}.an-dn{color:var(--warn)}
 .sem .d i{display:block;width:5px;height:5px;border-radius:50%;margin:2px auto 0;background:transparent}
 .sem .d i.tr{background:var(--prot)}
 .ley{font-size:12px;color:var(--muted);margin:8px 0 0}
@@ -228,7 +241,8 @@ h4{font-family:var(--display);font-size:16px;margin:6px 0 0}
   <section class="card">
     <h2>Entrenamiento</h2>
     <div class="entre" id="hevyBox"></div>
-    <button class="btn" id="hevyBtn" style="width:100%">Conectar Hevy</button>
+    <p class="reco" id="hevyIA" hidden></p>
+    <div class="cargar" id="hevyBtns"><button class="btn" id="hevyBtn">Conectar Hevy</button><button class="btn" id="hevyIABtn" hidden>Analizar con Claude</button></div>
   </section>
 
   <section id="favSec" hidden>
@@ -761,11 +775,14 @@ $("fMeta").onsubmit=function(ev){
 
 /* ---------- Hevy ---------- */
 function mins(w){var m=Math.round((new Date(w.end)-new Date(w.start))/60000);return m>0&&m<600?m:0}
+/* 1RM estimado (Epley), solo con series de hasta 12 reps para que sea razonable */
+function e1rm(kg,reps){return kg>0&&reps>0&&reps<=12?kg*(1+(reps-1)/30):0}
 function compW(w){return{title:w.title||"Entrenamiento",rid:w.routine_id||"",start:w.start_time,end:w.end_time,
   ex:(w.exercises||[]).slice(0,14).map(function(e){
-    var ss=(e.sets||[]).filter(function(s){return s.type!=="warmup"}),best=null;
-    ss.forEach(function(s){if(s.weight_kg&&(!best||s.weight_kg>best.weight_kg))best=s});
-    return{t:e.title,n:ss.length,top:best?best.weight_kg+" kg x "+best.reps:(ss[0]&&ss[0].reps?ss[0].reps+" reps":"")}})}}
+    var ss=(e.sets||[]).filter(function(s){return s.type!=="warmup"}),best=null,vol=0,reps=0,rm=0;
+    ss.forEach(function(s){if(s.weight_kg&&(!best||s.weight_kg>best.weight_kg))best=s;vol+=(s.weight_kg||0)*(s.reps||0);reps+=s.reps||0;rm=Math.max(rm,e1rm(s.weight_kg||0,s.reps||0))});
+    return{t:e.title,id:e.exercise_template_id||e.title,n:ss.length,top:best?best.weight_kg+" kg x "+best.reps:(ss[0]&&ss[0].reps?ss[0].reps+" reps":""),
+      vol:Math.round(vol),reps:reps,rm:Math.round(rm*10)/10,kg:best?best.weight_kg:0}})}}
 function compR(r){return{id:r.id,title:r.title,ex:(r.exercises||[]).slice(0,14).map(function(e){var ss=e.sets||[];return e.title+" "+ss.length+"x"+((ss[0]&&ss[0].reps)||"?")})}}
 async function hevy(path){
   var r;try{r=await fetch("https://api.hevyapp.com/v1/"+path,{headers:{"api-key":A.hevy,"accept":"application/json"}})}catch(e){throw{code:"red"}}
@@ -775,8 +792,11 @@ var sincronizando=false;
 async function syncHevy(){
   if(!A.hevy||sincronizando)return;sincronizando=true;pintarHevy();
   try{
-    var w=await hevy("workouts?page=1&pageSize=10"),ru=await hevy("routines?page=1&pageSize=10");
-    H={t:Date.now(),workouts:(w.workouts||[]).map(compW),routines:(ru.routines||[]).map(compR),err:""};
+    /* traigo hasta 30 entrenamientos (unas 6 a 8 semanas) para poder comparar */
+    var ws=[];
+    for(var pg=1;pg<=3;pg++){var w=await hevy("workouts?page="+pg+"&pageSize=10");ws=ws.concat(w.workouts||[]);if(!w.page_count||pg>=w.page_count)break}
+    var ru=await hevy("routines?page=1&pageSize=10");
+    H={t:Date.now(),workouts:ws.map(compW),routines:(ru.routines||[]).map(compR),err:"",ia:H.ia||null};
   }catch(e){
     H.err=(e&&(e.code===401||e.code===403))?"Hevy rechazó la key. Revisala en Ajustes.":"No pude conectar con Hevy desde el navegador. Mientras tanto podés escribir tu rutina en Ajustes y la uso igual para las recomendaciones.";
   }
@@ -788,15 +808,79 @@ function pintarHevy(){
   var html="";
   if(H.err)html+='<p class="aviso err" style="margin:0">'+esc(H.err)+'</p>';
   if(H.workouts.length){
-    var h=hoy();
-    html+=H.workouts.slice(0,4).map(function(w){var k=keyOf(new Date(w.start)),m=mins(w);
-      return '<div class="w'+(k===h?" hoy":"")+'"><div>'+esc(w.title)+(k===h?" (hoy)":"")+'</div><span>'+esc(etiqueta(k))+(m?" · "+m+" min":"")+'</span></div>'}).join("");
+    var h=hoy(),an=analisisHevy();
+    html+=an.resumen;
+    html+=H.workouts.slice(0,5).map(function(w,i){var k=keyOf(new Date(w.start)),m=mins(w),d=an.det[i];
+      return '<details><summary><div class="w'+(k===h?" hoy":"")+'"><div>'+esc(w.title)+(k===h?" (hoy)":"")+(d.prs?' <i class="an-pr">'+d.prs+' PR</i>':'')+'</div><span>'+esc(etiqueta(k))+(m?" · "+m+" min":"")+'</span></div>'+
+        '<div class="co-sub" style="font-size:12.5px;color:var(--muted)">'+d.series+' series · '+nf.format(d.vol)+' kg de volumen'+(d.dVol!=null?' · <span class="'+(d.dVol>=0?"an-up":"an-dn")+'">'+(d.dVol>=0?"+":"")+d.dVol+'% vs la anterior</span>':'')+'</div></summary>'+
+        '<div class="an-ex">'+d.ex.map(function(e){return'<div><div>'+esc(e.t)+(e.pr?'<i class="an-pr">PR</i>':'')+'</div><span>'+e.n+' series'+(e.top?" · "+esc(e.top):"")+(e.delta?' · <b class="'+(e.delta.indexOf("+")===0?"an-up":"an-dn")+'">'+esc(e.delta)+'</b>':'')+'</span></div>'}).join("")+'</div></details>'}).join("");
   }else if(!H.err){
     html+='<p class="aviso" style="margin:0">'+(A.hevy?"Todavía no traje tus entrenamientos.":A.rutina?"Uso la rutina que escribiste en Ajustes. Conectá Hevy para ver tus entrenamientos reales.":"Conectá Hevy con tu API key y las recomendaciones tienen en cuenta qué días entrenás y qué hiciste.")+'</p>';
   }
   B.innerHTML=html;
+  var iaB=$("hevyIABtn"),iaT=$("hevyIA");
+  iaB.hidden=!H.workouts.length;$("hevyBtns").style.gridTemplateColumns=iaB.hidden?"1fr":"";
+  if(!analizandoH){iaB.disabled=false;iaB.textContent=H.ia?"Analizar de nuevo":"Analizar con Claude"}
+  if(H.ia&&H.ia.txt){iaT.hidden=false;iaT.className="reco";iaT.textContent=H.ia.txt}
 }
 $("hevyBtn").onclick=function(){if(!A.hevy){abrirAjustes();return}syncHevy()};
+
+/* Análisis local: semana actual vs anterior, y por entrenamiento: volumen, PRs y progreso por ejercicio. */
+function semanaDe(d){var x=new Date(d);x.setHours(0,0,0,0);x.setDate(x.getDate()-((x.getDay()+6)%7));return x.getTime()}
+function analisisHevy(){
+  var W=H.workouts,lun=semanaDe(new Date()),prev=lun-7*864e5;
+  var sum=function(desde,hasta){var o={n:0,min:0,vol:0,series:0};W.forEach(function(w){var t=new Date(w.start).getTime();if(t>=desde&&t<hasta){o.n++;o.min+=mins(w);(w.ex||[]).forEach(function(e){o.vol+=e.vol||0;o.series+=e.n||0})}});return o};
+  /* la semana pasada se corta en el mismo punto, así la comparación es justa un miércoles */
+  var a=sum(lun,Infinity),b=sum(prev,prev+(Date.now()-lun)),bTot=sum(prev,lun);
+  var dif=function(x,y){if(!y)return"";var p=Math.round((x/y-1)*100);return'<br><i class="'+(p>=0?"up":"dn")+'">'+(p>=0?"+":"")+p+'%</i>'};
+  var tieneVol=W.some(function(w){return(w.ex||[]).some(function(e){return e.vol!=null})});
+  var resumen='<div class="aviso" style="margin:0 0 2px">Esta semana, comparada con la pasada hasta el mismo día</div><div class="an-res">'+
+    '<div><b>'+a.n+'</b>entrenos'+(bTot.n?'<br><i>'+bTot.n+' la sem. pasada</i>':'')+'</div>'+
+    '<div><b>'+a.min+'</b>min'+dif(a.min,b.min)+'</div>'+
+    '<div><b>'+a.series+'</b>series'+dif(a.series,b.series)+'</div>'+
+    '<div><b>'+(a.vol>=10000?nf.format(Math.round(a.vol/100)/10)+"t":nf.format(a.vol))+'</b>kg vol.'+dif(a.vol,b.vol)+'</div></div>';
+  if(!tieneVol)resumen='<p class="aviso" style="margin:0">Tocá "Actualizar desde Hevy" para ver el análisis de cada entrenamiento.</p>';
+  var det=W.map(function(w,i){
+    var antes=W.slice(i+1),vol=0,series=0,prs=0;
+    var ex=(w.ex||[]).map(function(e){
+      vol+=e.vol||0;series+=e.n||0;
+      var prevE=null,mejor=0;antes.forEach(function(o){(o.ex||[]).forEach(function(x){if((x.id||x.t)===(e.id||e.t)){if(!prevE)prevE=x;mejor=Math.max(mejor,x.rm||0)}})});
+      var pr=!!(e.rm&&mejor&&e.rm>mejor);if(pr)prs++;
+      var delta="";
+      if(prevE&&e.kg&&prevE.kg&&e.kg!==prevE.kg)delta=(e.kg>prevE.kg?"+":"")+nf.format(Math.round((e.kg-prevE.kg)*10)/10)+" kg";
+      else if(prevE&&e.rm&&prevE.rm&&Math.abs(e.rm-prevE.rm)>=0.5)delta=(e.rm>prevE.rm?"+":"")+nf.format(Math.round((e.rm-prevE.rm)*10)/10)+" kg 1RM est.";
+      return{t:e.t,n:e.n,top:e.top,pr:pr,delta:delta};
+    });
+    /* la anterior con el mismo nombre (misma rutina) para comparar volumen */
+    var ant=antes.filter(function(o){return(o.rid&&o.rid===w.rid)||o.title===w.title})[0],dVol=null;
+    if(ant){var v2=(ant.ex||[]).reduce(function(s,e){return s+(e.vol||0)},0);if(v2&&vol)dVol=Math.round((vol/v2-1)*100)}
+    return{vol:vol,series:series,prs:prs,ex:ex,dVol:dVol};
+  });
+  return{resumen:resumen,det:det,semana:a,pasada:bTot};
+}
+var analizandoH=false;
+$("hevyIABtn").onclick=async function(){
+  if(!sample){abrirAjustes();return}
+  if(analizandoH)return;analizandoH=true;
+  var btn=this,out=$("hevyIA");btn.disabled=true;btn.textContent="Analizando…";
+  var an=analisisHevy();
+  var datos=H.workouts.slice(0,30).map(function(w,i){return etiqueta(keyOf(new Date(w.start)))+" "+keyOf(new Date(w.start))+" '"+w.title+"' "+mins(w)+" min, "+an.det[i].series+" series, "+an.det[i].vol+" kg vol: "+
+    (w.ex||[]).map(function(e){return e.t+" "+e.n+"x"+(e.top?" top "+e.top:"")+(e.rm?" (1RM est "+e.rm+")":"")}).join("; ")}).join("\n");
+  var c=S.cfg,p=c.perfil||{};
+  var prompt="Sos entrenador de fuerza y acompañás a una persona de Argentina que entrena con pesas y registra sus comidas.\n\n"+
+    (p.obj?"Objetivo: "+({bajar:"bajar de peso",mantener:"mantenerse",subir:"subir de peso"})[p.obj]+(p.peso?"; pesa "+p.peso+" kg":"")+".\n":"")+
+    (A.rutina?"Sobre su rutina: "+A.rutina.slice(0,600)+"\n":"")+
+    "Esta semana: "+an.semana.n+" entrenos, "+an.semana.series+" series, "+an.semana.vol+" kg de volumen. La semana pasada: "+an.pasada.n+" entrenos, "+an.pasada.series+" series, "+an.pasada.vol+" kg.\n"+
+    "Entrenamientos de Hevy, del más nuevo al más viejo (series sin contar entrada en calor; 1RM estimado con Epley):\n"+datos+"\n\n"+
+    "Analizá cómo viene entrenando. Escribí en español rioplatense, con voseo, texto plano sin markdown, sin asteriscos y sin títulos, máximo 180 palabras, en este orden: una línea de cómo viene la constancia y el volumen; qué ejercicios están progresando y cuáles estancados (con números); si ves desbalances entre grupos musculares o entre empuje y tracción, decilo; y dos ajustes concretos para la próxima semana. Si hay pocos datos, decilo en una frase y analizá igual.";
+  try{
+    var t=await sample.texto(prompt,{});
+    H.ia={t:Date.now(),txt:t.replace(/\*\*/g,"")};lsSet("hevy",H);
+  }catch(e){
+    out.hidden=false;out.className="reco vac";out.textContent=COPY[e&&e.code]||"No pude analizar tus entrenamientos. Probá de nuevo en un momento.";
+  }
+  analizandoH=false;pintarHevy();
+};
 
 /* ---------- recomendaciones ---------- */
 function contexto(){
@@ -939,5 +1023,6 @@ async function arrancar(){
 arrancar();
 })();
 </script>
+<script src="coach.js" defer></script>
 </body>
 </html>
