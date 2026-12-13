@@ -2,37 +2,26 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0a0a0a">
 <meta name="apple-mobile-web-app-title" content="Nafta">
 <meta name="robots" content="noindex">
 <title>Nafta</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
 <style>
 /* Layout: una sola columna de celular. Arriba el plato (anillo de kcal), después cargar, después el día y la semana. */
 :root{
-  --bg:#eef1ea; --surface:#fbfcf8; --line:#d9dfd3; --ink:#1b2420; --muted:#657068;
-  --accent:#e5432d; --accent-ink:#fff8f5; --warn:#b3261e;
-  --prot:#2f7d5b; --carb:#d99a16; --fat:#7b5ea7;
-  --display:"Bricolage Grotesque","Trebuchet MS",system-ui,sans-serif;
-  --body:"Instrument Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
-  color-scheme:light;
-}
-@media (prefers-color-scheme:dark){
-  :root:not([data-theme="light"]){
-    --bg:#121814; --surface:#1b231e; --line:#2c3730; --ink:#e9efe6; --muted:#95a198;
-    --accent:#ff6b52; --accent-ink:#1c0b07; --warn:#ff8f85;
-    --prot:#5fc296; --carb:#f0bb45; --fat:#b095dc;
-    color-scheme:dark;
-  }
-}
-:root[data-theme="dark"]{
-  --bg:#121814; --surface:#1b231e; --line:#2c3730; --ink:#e9efe6; --muted:#95a198;
-  --accent:#ff6b52; --accent-ink:#1c0b07; --warn:#ff8f85;
-  --prot:#5fc296; --carb:#f0bb45; --fat:#b095dc;
+  --bg:#0a0a0a; --surface:#141414; --surface2:#1c1c1c; --line:#262626; --ink:#f2f2f2; --muted:#8c8c8c; --dim:#5c5c5c;
+  --accent:#f2f2f2; --accent-ink:#0a0a0a; --warn:#ff6a5c; --good:#f2f2f2;
+  --prot:#f2f2f2; --carb:#9a9a9a; --fat:#555555;
+  --display:"Space Grotesk","Helvetica Neue",system-ui,sans-serif;
+  --mono:"Space Mono",ui-monospace,"SF Mono",Menlo,monospace;
+  --body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
   color-scheme:dark;
 }
 *{box-sizing:border-box}
@@ -188,46 +177,125 @@ h4{font-family:var(--display);font-size:16px;margin:6px 0 0}
 .pl .link{align-self:flex-start;padding:4px 0 0}
 .plan .cierre{font-size:13.5px;color:var(--muted);margin:0}
 [hidden]{display:none!important}
+/* ---------- tema monocromo ---------- */
+body{background:var(--bg);font-size:15px}
+.app{padding:calc(14px + env(safe-area-inset-top)) 16px calc(120px + env(safe-area-inset-bottom));gap:14px}
+.lbl,h2,h4,.fld,.btn,.chipb,.meta-btn,.macros div,.mini .k,.sem .v,.sem .d,.ley,.tot span,.nums label,.nums4 label,.pl .tp,.an-res div,.peso-top span,.sem .gl span,.link,.chips button,.favs button,footer{font-family:var(--mono);text-transform:uppercase;letter-spacing:.14em}
+.lbl{font-size:11.5px;color:var(--muted)}
+.lbl.ink{color:var(--ink)}
+header{padding:6px 0 4px}
+.crumb{display:flex;align-items:center;gap:10px;font-family:var(--mono);font-size:13px;letter-spacing:.2em;text-transform:uppercase}
+.crumb i{width:9px;height:9px;border-radius:50%;background:var(--dim)}
+.crumb .logo{font-family:var(--mono);font-weight:700;font-size:13px;letter-spacing:.2em;text-transform:uppercase}
+.crumb .logo span{display:none}
+.crumb em{font-style:normal;color:var(--dim)}
+.crumb b{font-weight:400;color:var(--muted);font-size:11.5px}
+.fecha{justify-content:space-between;gap:10px;margin-top:4px}
+.fecha b{font-family:var(--mono);font-weight:700;font-size:13px;letter-spacing:.2em;text-transform:uppercase;flex:1;text-align:left;order:-1}
+.ic{width:34px;height:34px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-size:16px}
+.ic.yo{width:44px;height:44px;background:var(--ink);color:var(--bg);border:0}
+.ic svg,.nav svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.card{background:var(--surface);border:0;border-radius:14px;padding:18px}
+h2{font-family:var(--mono);font-weight:700;font-size:13px;letter-spacing:.16em;margin:0 0 14px}
+h4{font-size:12px;font-weight:700;margin:8px 0 0}
+/* hero de calorías */
+.plato{display:block;background:transparent;padding:8px 0 4px}
+.hero-r{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.hero-n{font-family:var(--display);font-weight:700;font-size:84px;line-height:.95;letter-spacing:-.04em;font-variant-numeric:tabular-nums;margin:6px 0 14px}
+.plato.over .hero-n{color:var(--warn)}
+.pbar{height:4px;background:var(--line);border-radius:2px;overflow:hidden;margin:12px 0 14px}
+.pbar i{display:block;height:100%;width:0;background:var(--ink);transition:width .5s ease}
+.plato.over .pbar i{background:var(--warn)}
+.mbar{height:4px;border-radius:2px;margin-bottom:12px}
+.macros{gap:8px}
+.macros div{font-size:10.5px;background:var(--surface);border-radius:12px;padding:12px}
+.macros b{white-space:nowrap;font-family:var(--display);font-size:18px;font-weight:700;letter-spacing:-.02em;margin-top:6px;text-transform:none}
+.macros b small{font-family:var(--mono);font-size:10.5px;color:var(--muted);font-weight:400}
+.dot{border-radius:2px}
+.meta-btn{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:8px 12px;font-size:11px;font-weight:700;margin-top:12px}
+/* botones */
+.btn{border:0;background:var(--surface2);border-radius:10px;padding:15px 12px;font-weight:700;font-size:11.5px;color:var(--ink)}
+.btn.pri{background:var(--ink);color:var(--bg);font-family:var(--mono);font-size:13px;font-weight:700;letter-spacing:.16em;padding:18px 12px;border-radius:12px}
+.btn small{font-family:var(--body);text-transform:none;letter-spacing:0;font-weight:500;opacity:.7}
+.chipb,.chips button,.favs button{border:1px solid var(--line);background:var(--surface2);border-radius:8px;font-size:11px;font-weight:700}
+.favs button{background:var(--surface)}
+.link{color:var(--ink);font-size:11.5px;font-weight:700;text-decoration:underline;text-underline-offset:4px}
+.link.del{color:var(--warn)}
+/* listas */
+.comida{background:var(--surface);border:0;border-radius:12px}
+.th{border-radius:8px;background:var(--surface2);font-family:var(--mono)}
+.comida .sub{font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase}
+.comida .kc,.mini .big,.peso-top b,.tot b,.an-res b,.ring .n{font-family:var(--display);font-weight:700;letter-spacing:-.02em}
+.comida .kc small{font-family:var(--mono);text-transform:uppercase}
+.vacio{border:1px dashed var(--line);border-radius:12px}
+.mini{padding:18px}
+.mini .k{font-size:10.5px}
+.mini .big{font-size:30px}
+.mini .s{font-size:12.5px}
+.sem .b{border-radius:2px;background:var(--surface2)}
+.sem .v,.sem .d{font-size:9.5px;letter-spacing:.06em}
+.sem .gl{border-top:1px dashed var(--dim)}
+.sem .gl span{font-size:9.5px}
+.sem .d i.tr,.ley i{background:var(--muted)}
+.ley{font-size:10px}
+#pesoG polyline{stroke-width:2}
+.inp,select.inp,textarea.inp{background:var(--bg);border:1px solid var(--line);border-radius:10px}
+.fld{font-size:10.5px}
+.reco{font-size:14.5px;line-height:1.5}
+.pl{border:1px solid var(--line);border-radius:12px}
+.an-res div{background:var(--surface2);border-radius:10px;font-size:9.5px;letter-spacing:.06em}
+.an-res .up,.an-up{color:var(--ink)}.an-res .dn,.an-dn{color:var(--warn)}
+.an-pr{background:var(--ink);color:var(--bg);border-radius:4px;font-family:var(--mono);font-size:9.5px;letter-spacing:.08em}
+.entre details{border:0;background:var(--surface2);border-radius:10px;padding:10px 12px}
+dialog{background:var(--surface);border-radius:18px 18px 0 0;border-top:1px solid var(--line)}
+dialog::backdrop{background:rgba(0,0,0,.7)}
+.sh-h h3{font-family:var(--mono);font-size:14px;font-weight:700;letter-spacing:.16em;text-transform:uppercase}
+.spin{border-top-color:var(--ink)}
+footer{font-size:9.5px;line-height:1.6;color:var(--dim)}
+/* solapas */
+body[data-t="comida"] [data-tab]:not([data-tab~="comida"]),body[data-t="entreno"] [data-tab]:not([data-tab~="entreno"]),body[data-t="mov"] [data-tab]:not([data-tab~="mov"]){display:none}
+body:not([data-t="entreno"]) #coachCard{display:none}
+.nav{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:5;display:flex;gap:4px;padding:6px;border-radius:999px;background:rgba(38,38,38,.72);-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);border:1px solid rgba(255,255,255,.12);box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.nav button{border:0;background:transparent;color:var(--muted);border-radius:999px;padding:9px 18px;display:flex;flex-direction:column;align-items:center;gap:3px;font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;min-width:88px}
+.nav button[aria-selected="true"]{background:rgba(255,255,255,.14);color:var(--ink)}
+.nav svg{width:22px;height:22px}
 </style>
 </head>
-<body>
+<body data-t="comida">
 <div class="app">
   <header>
-    <h1 class="logo">nafta<span>.</span></h1>
-    <div class="fecha">
-      <button class="ic" id="prev" aria-label="Día anterior">‹</button>
-      <b id="fechaTxt">Hoy</b>
-      <button class="ic" id="next" aria-label="Día siguiente">›</button>
-      <button class="ic" id="ajBtn" aria-label="Ajustes" style="margin-left:6px">⚙</button>
-    </div>
+    <div class="crumb"><i></i><h1 class="logo">Nafta</h1><em>/</em><b id="crumbT">Comida</b></div>
+    <button class="ic yo" id="ajBtn" aria-label="Ajustes"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4" fill="currentColor" stroke="none"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7z" fill="currentColor" stroke="none"/></svg></button>
   </header>
+  <div class="fecha" data-tab="comida">
+    <button class="ic" id="prev" aria-label="Día anterior">‹</button>
+    <b id="fechaTxt">Hoy</b>
+    <button class="ic" id="next" aria-label="Día siguiente">›</button>
+  </div>
 
-  <section class="card plato" aria-label="Resumen del día">
-    <div class="ring" id="ring">
-      <svg viewBox="0 0 120 120" aria-hidden="true"><circle class="tr" cx="60" cy="60" r="52"/><circle class="pr" id="arc" cx="60" cy="60" r="52" stroke-dasharray="326.7" stroke-dashoffset="326.7"/></svg>
-      <div class="mid"><div class="n" id="rest">–</div><div class="l" id="restL">kcal te quedan</div></div>
+  <section class="card plato" id="plato" aria-label="Resumen del día" data-tab="comida">
+    <div class="hero-r"><span class="lbl" id="heroT">Te quedan hoy</span><span class="lbl ink" id="pctK">0%</span></div>
+    <div class="hero-n" id="rest">–</div>
+    <div class="hero-r"><span class="lbl ink" id="restL">kcal te quedan</span><span class="lbl" id="resumen">Cargando…</span></div>
+    <div class="pbar"><i id="kbar"></i></div>
+    <div class="mbar" id="mbar"></div>
+    <div class="macros">
+      <div><span class="dot" style="background:var(--prot)"></span>Prot<b id="mP">0 g</b></div>
+      <div><span class="dot" style="background:var(--carb)"></span>Carbos<b id="mC">0 g</b></div>
+      <div><span class="dot" style="background:var(--fat)"></span>Grasas<b id="mG">0 g</b></div>
     </div>
-    <div class="plato-r">
-      <div class="resumen" id="resumen">Cargando tus datos…</div>
-      <div class="mbar" id="mbar"></div>
-      <div class="macros">
-        <div><span class="dot" style="background:var(--prot)"></span>Proteína<b id="mP">0 g</b></div>
-        <div><span class="dot" style="background:var(--carb)"></span>Carbos<b id="mC">0 g</b></div>
-        <div><span class="dot" style="background:var(--fat)"></span>Grasas<b id="mG">0 g</b></div>
-      </div>
-      <button class="meta-btn" id="metaBtn">Mi plan y metas</button>
-    </div>
+    <button class="meta-btn" id="metaBtn">Mi plan y metas</button>
   </section>
 
-  <section class="cargar" aria-label="Cargar comida">
+  <section class="cargar" aria-label="Cargar comida" data-tab="comida">
     <button class="btn pri" id="bFoto">Sacale una foto al plato<small>Claude la mira y te cuenta las calorías</small></button>
     <button class="btn" id="bTxt">Contarlo por escrito</button>
     <button class="btn" id="bMan">Cargar a mano</button>
     <input type="file" id="file" accept="image/*" hidden>
   </section>
-  <p class="aviso" id="aviso" hidden></p>
+  <p class="aviso" id="aviso" hidden data-tab="comida"></p>
 
-  <section class="card">
+  <section class="card" data-tab="comida">
     <h2>Recomendaciones</h2>
     <p class="reco vac" id="recoTxt">Te digo qué te conviene comer ahora según lo que llevás hoy, tu meta y tu entrenamiento.</p>
     <div style="display:flex;flex-direction:column;gap:8px">
@@ -238,35 +306,35 @@ h4{font-family:var(--display);font-size:16px;margin:6px 0 0}
     <div class="plan" id="planBox" hidden></div>
   </section>
 
-  <section class="card">
+  <section class="card" data-tab="entreno">
     <h2>Entrenamiento</h2>
     <div class="entre" id="hevyBox"></div>
     <p class="reco" id="hevyIA" hidden></p>
     <div class="cargar" id="hevyBtns"><button class="btn" id="hevyBtn">Conectar Hevy</button><button class="btn" id="hevyIABtn" hidden>Analizar con Claude</button></div>
   </section>
 
-  <section id="favSec" hidden>
+  <section id="favSec" hidden data-tab="comida">
     <h2>Repetir una comida</h2>
     <div class="favs" id="favs"></div>
   </section>
 
-  <section class="duo">
+  <section class="duo" data-tab="comida">
     <div class="card mini"><div class="k">Racha</div><div class="big" id="racha">0 días</div><div class="s" id="rachaS">Cargá algo hoy para empezar</div></div>
     <div class="card mini"><div class="k">Agua</div><div class="big" id="agua">0 ml</div><div class="fila" style="gap:6px"><button class="chipb" id="aguaMas">+ 250 ml</button><button class="chipb" id="aguaMenos" aria-label="Quitar 250 ml" style="flex:none">−</button></div></div>
   </section>
 
-  <section>
+  <section data-tab="comida">
     <h2 id="listaT">Lo que comiste hoy</h2>
     <div class="lista" id="lista"></div>
   </section>
 
-  <section class="card">
+  <section class="card" data-tab="comida">
     <h2>Últimos 7 días</h2>
     <div class="sem" id="sem"></div>
     <p class="ley" id="semLey" hidden><i></i>Días que entrenaste</p>
   </section>
 
-  <section class="card">
+  <section class="card" data-tab="comida">
     <h2>Peso</h2>
     <div id="pesoG"></div>
     <form class="fila" id="fPeso">
@@ -275,8 +343,14 @@ h4{font-family:var(--display);font-size:16px;margin:6px 0 0}
     </form>
   </section>
 
-  <footer>Las calorías de fotos y descripciones son estimaciones. Podés corregir cualquier número antes de guardar.</footer>
+  <footer data-tab="comida">Las calorías de fotos y descripciones son estimaciones. Podés corregir cualquier número antes de guardar.</footer>
 </div>
+
+<nav class="nav" role="tablist" aria-label="Secciones">
+  <button role="tab" data-go="comida" aria-selected="true"><svg viewBox="0 0 24 24"><path d="M7 3v8M4.5 3v5a2.5 2.5 0 0 0 5 0V3M7 11v10M17 21V3c-2.2 1.2-3.5 3.8-3.5 7v3H17"/></svg>Comida</button>
+  <button role="tab" data-go="entreno" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg>Entreno</button>
+  <button role="tab" data-go="mov" aria-selected="false"><svg viewBox="0 0 24 24"><circle cx="13.5" cy="4" r="2"/><path d="M8 21l3-6.5 3 2.5v5M7 11l3.5-3.5h3l2 3.5 3 1.5M10.5 7.5 9 14"/></svg>Movimiento</button>
+</nav>
 
 <dialog id="dTxt">
   <form class="sh" id="fTxt">
@@ -481,17 +555,20 @@ function etiqueta(k){
 }
 function render(){
   var k=S.dia,esHoy=k===hoy(),meta=S.cfg.meta||2000;
-  $("fechaTxt").textContent=etiqueta(k);
+  var ay=k===shift(hoy(),-1),dm=dateOf(k).toLocaleDateString("es-AR",{day:"numeric",month:"short"}).replace(".","");
+  $("fechaTxt").textContent=esHoy?"Hoy, "+dm:ay?"Ayer, "+dm:etiqueta(k);
   $("next").disabled=esHoy;
   $("listaT").textContent=esHoy?"Lo que comiste hoy":"Lo que comiste "+(k===shift(hoy(),-1)?"ayer":"el "+etiqueta(k));
   var cs=S.dias.has(k)?S.dias.get(k).comidas:[],t=tot(cs);
-  var rest=meta-t.kcal,over=rest<0,C=326.7,f=Math.min(1,t.kcal/meta);
-  $("arc").setAttribute("stroke-dashoffset",String(C*(1-f)));
-  $("ring").classList.toggle("over",over);
+  var rest=meta-t.kcal,over=rest<0,f=Math.min(1,t.kcal/meta);
+  $("kbar").style.width=(f*100)+"%";
+  $("plato").classList.toggle("over",over);
   if(S.listo){
     $("rest").textContent=nf.format(Math.abs(R(rest)));
-    $("restL").textContent=over?"kcal de más":"kcal te quedan";
-    $("resumen").innerHTML="Vas <b>"+nf.format(R(t.kcal))+"</b> de <b>"+nf.format(meta)+"</b> kcal";
+    $("heroT").textContent=over?"Te pasaste "+(esHoy?"hoy":"ese día"):"Te quedan "+(esHoy?"hoy":"ese día");
+    $("restL").textContent=over?"kcal de más":"kcal · vas "+nf.format(R(t.kcal));
+    $("resumen").textContent="Meta "+nf.format(meta);
+    $("pctK").textContent=(t.kcal/meta*100).toLocaleString("es-AR",{minimumFractionDigits:1,maximumFractionDigits:1})+"%";
   }
   var kp=t.prot*4,kc=t.carb*4,kg=t.grasa*9,sum=kp+kc+kg;
   $("mbar").innerHTML=sum?'<i style="width:'+(kp/sum*100)+'%;background:var(--prot)"></i><i style="width:'+(kc/sum*100)+'%;background:var(--carb)"></i><i style="width:'+(kg/sum*100)+'%;background:var(--fat)"></i>':"";
@@ -607,7 +684,7 @@ var COPY={
   images_unavailable:"Acá no se pueden mandar fotos a Claude. Describí la comida por escrito.",
   invalid_json:"Claude contestó algo que no pude leer. Probá de nuevo.",
   cortado:"La respuesta de Claude llegó incompleta. Probá de nuevo o elegí otro modelo en Ajustes.",
-  key:"Tu API key de Claude no funciona. Revisala en Ajustes (el engranaje de arriba).",
+  key:"Tu API key de Claude no funciona. Revisala en Ajustes (el botón redondo de arriba a la derecha).",
   modelo:"Ese modelo no está disponible para tu key. Elegí otro en Ajustes.",
   saldo:"Tu cuenta de API no tiene crédito disponible. Revisalo en la consola de Anthropic.",
   red:"No pude conectarme. Revisá tu internet y probá de nuevo.",
@@ -637,7 +714,7 @@ async function analizar(){
 }
 function fallo(msg){$("edErrTxt").textContent=msg;$("retry").hidden=!sample;estado("err")}
 function botones(){
-  if(S.listo&&!sample)aviso("Para analizar fotos y pedir recomendaciones, pegá tu API key de Claude en Ajustes (el engranaje de arriba). Cargar a mano funciona igual.");
+  if(S.listo&&!sample)aviso("Para analizar fotos y pedir recomendaciones, pegá tu API key de Claude en Ajustes (el botón redondo de arriba a la derecha). Cargar a mano funciona igual.");
   else if(S.listo&&modo==="mem")aviso("Este navegador no deja guardar datos: lo que cargues se pierde al cerrar.",true);
   else aviso("");
 }
@@ -886,6 +963,7 @@ $("hevyIABtn").onclick=async function(){
 function contexto(){
   var k=hoy(),d=diaDe(k),t=tot(d.comidas),c=S.cfg,p=c.perfil||{},L=[];
   L.push("Fecha y hora actual: "+new Date().toLocaleString("es-AR",{weekday:"long",day:"numeric",month:"long",hour:"2-digit",minute:"2-digit"}));
+  var mv=lsGet("pasos"),mvd=mv&&mv.dias&&mv.dias[k];if(mvd&&mvd.n)L.push("Pasos hoy (de Salud): "+mvd.n+(mv.meta?" de una meta de "+mv.meta:""));
   L.push("Meta diaria: "+c.meta+" kcal"+(c.mP?"; proteína "+c.mP+" g, carbos "+c.mC+" g, grasas "+c.mG+" g":""));
   if(p.obj)L.push("Objetivo: "+({bajar:"bajar de peso",mantener:"mantenerse",subir:"subir de peso"})[p.obj]+(p.peso?"; pesa "+p.peso+" kg":"")+(p.alt?", mide "+p.alt+" cm":"")+(p.edad?", "+p.edad+" años":""));
   L.push("Hoy lleva: "+R(t.kcal)+" kcal, proteína "+R(t.prot)+" g, carbos "+R(t.carb)+" g, grasas "+R(t.grasa)+" g. Agua: "+(d.agua||0)+" ml.");
@@ -984,6 +1062,17 @@ function abrirAjustes(){
   $("dAj").showModal();
 }
 $("ajBtn").onclick=abrirAjustes;
+/* ---------- solapas ---------- */
+var TABS={comida:"Comida",entreno:"Entreno",mov:"Movimiento"};
+function solapa(t){
+  if(!TABS[t])t="comida";
+  document.body.setAttribute("data-t",t);$("crumbT").textContent=TABS[t];
+  [].forEach.call(document.querySelectorAll(".nav [data-go]"),function(b){b.setAttribute("aria-selected",String(b.getAttribute("data-go")===t))});
+  lsSet("solapa",t);window.scrollTo(0,0);
+  document.dispatchEvent(new CustomEvent("nafta:solapa",{detail:t}));
+}
+document.querySelector(".nav").addEventListener("click",function(ev){var b=ev.target.closest("[data-go]");if(b)solapa(b.getAttribute("data-go"))});
+solapa(/^#pasos/.test(location.hash)?"mov":(lsGet("solapa")||"comida"));
 $("aMod").onchange=function(){$("aModOtroL").hidden=this.value!=="otro"};
 $("fAj").onsubmit=function(ev){
   ev.preventDefault();
@@ -1024,5 +1113,6 @@ arrancar();
 })();
 </script>
 <script src="coach.js" defer></script>
+<script src="movimiento.js" defer></script>
 </body>
 </html>

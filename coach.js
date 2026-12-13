@@ -524,7 +524,7 @@ function pintarHist(){
 async function pedirIA(){
   var aj=lsGet("ajustes")||{};
   if(S.iaCargando)return;
-  if(!aj.key){S.ia="Para esto pegá tu API key de Claude en Ajustes (el engranaje).";return}
+  if(!aj.key){S.ia="Para esto pegá tu API key de Claude en Ajustes (el botón redondo de arriba a la derecha).";return}
   S.iaCargando=true;S.ia="Claude está mirando los números…";
   var datos=S.reps.map(function(r,k){return{rep:k+1,puntaje:r.score,numeros:Object.fromEntries(r.nums),chequeos:r.chk.map(function(c){return c.n+": "+c.txt+" ("+({ok:"bien",meh:"mejorable",bad:"mal",na:"sin dato"}[c.g])+")"})}});
   var prompt="Sos un coach de fuerza. Analicé con visión por computadora un video de costado de una serie de "+EJ[S.ej].nombre+". Estos son los números de cada repetición (ángulos en grados, distancias en cm, tiempos en s, velocidades en m/s; son estimaciones de un video):\n"+JSON.stringify(datos,null,1)+
