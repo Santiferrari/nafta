@@ -890,7 +890,7 @@ function pintarHevy(){
     html+=H.workouts.slice(0,5).map(function(w,i){var k=keyOf(new Date(w.start)),m=mins(w),d=an.det[i];
       return '<details><summary><div class="w'+(k===h?" hoy":"")+'"><div>'+esc(w.title)+(k===h?" (hoy)":"")+(d.prs?' <i class="an-pr">'+d.prs+' PR</i>':'')+'</div><span>'+esc(etiqueta(k))+(m?" · "+m+" min":"")+'</span></div>'+
         '<div class="co-sub" style="font-size:12.5px;color:var(--muted)">'+d.series+' series · '+nf.format(d.vol)+' kg de volumen'+(d.dVol!=null?' · <span class="'+(d.dVol>=0?"an-up":"an-dn")+'">'+(d.dVol>=0?"+":"")+d.dVol+'% vs la anterior</span>':'')+'</div></summary>'+
-        '<div class="an-ex">'+d.ex.map(function(e){return'<div><div>'+esc(e.t)+(e.pr?'<i class="an-pr">PR</i>':'')+'</div><span>'+e.n+' series'+(e.top?" · "+esc(e.top):"")+(e.delta?' · <b class="'+(e.delta.indexOf("+")===0?"an-up":"an-dn")+'">'+esc(e.delta)+'</b>':'')+'</span></div>'}).join("")+'</div></details>'}).join("");
+        '<div class="an-ex">'+d.ex.map(function(e){return'<div><div data-ej="'+esc(e.id)+'">'+esc(e.t)+(e.pr?'<i class="an-pr">PR</i>':'')+'</div><span>'+e.n+' series'+(e.top?" · "+esc(e.top):"")+(e.delta?' · <b class="'+(e.delta.indexOf("+")===0?"an-up":"an-dn")+'">'+esc(e.delta)+'</b>':'')+'</span></div>'}).join("")+'</div></details>'}).join("");
   }else if(!H.err){
     html+='<p class="aviso" style="margin:0">'+(A.hevy?"Todavía no traje tus entrenamientos.":A.rutina?"Uso la rutina que escribiste en Ajustes. Conectá Hevy para ver tus entrenamientos reales.":"Conectá Hevy con tu API key y las recomendaciones tienen en cuenta qué días entrenás y qué hiciste.")+'</p>';
   }
@@ -926,7 +926,7 @@ function analisisHevy(){
       var delta="";
       if(prevE&&e.kg&&prevE.kg&&e.kg!==prevE.kg)delta=(e.kg>prevE.kg?"+":"")+nf.format(Math.round((e.kg-prevE.kg)*10)/10)+" kg";
       else if(prevE&&e.rm&&prevE.rm&&Math.abs(e.rm-prevE.rm)>=0.5)delta=(e.rm>prevE.rm?"+":"")+nf.format(Math.round((e.rm-prevE.rm)*10)/10)+" kg 1RM est.";
-      return{t:e.t,n:e.n,top:e.top,pr:pr,delta:delta};
+      return{t:e.t,id:e.id||"",n:e.n,top:e.top,pr:pr,delta:delta};
     });
     /* la anterior con el mismo nombre (misma rutina) para comparar volumen */
     var ant=antes.filter(function(o){return(o.rid&&o.rid===w.rid)||o.title===w.title})[0],dVol=null;
@@ -1114,5 +1114,6 @@ arrancar();
 </script>
 <script src="coach.js" defer></script>
 <script src="movimiento.js" defer></script>
+<script src="ejercicios.js" defer></script>
 </body>
 </html>
