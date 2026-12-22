@@ -175,7 +175,8 @@ function montar(){
     '<section data-tab="mov" class="mv-acc">'+
       '<a class="btn pri" id="mvRun" href="shortcuts://run-shortcut?name='+encodeURIComponent(ATAJO)+'" style="text-decoration:none">Actualizar desde Salud</a>'+
       '<button class="btn" id="mvPegar">Pegar del Atajo</button><button class="btn" id="mvMano">Cargar a mano</button>'+
-      '<button class="btn" id="mvComo" style="grid-column:1/-1">Cómo conectar el Atajo</button></section>';
+      '<button class="btn" id="mvComo" style="grid-column:1/-1">Cómo conectar el Atajo</button>'+
+      '<button class="btn" id="mvWid" style="grid-column:1/-1">Widgets para el iPhone</button></section>';
   var tmp=document.createElement("div");tmp.innerHTML=html;
   while(tmp.firstChild)app.insertBefore(tmp.firstChild,foot);
 
@@ -202,10 +203,35 @@ function montar(){
     '</ol>'+
     '<p class="aviso">Listo: desde acá tocás Actualizar desde Salud y vuelve con los pasos. Si querés que se sincronice solo, en Atajos › Automatización podés correrlo a una hora fija.</p></div>';
   document.body.appendChild(g);
+  var w=document.createElement("dialog");w.id="dWid";
+  w.innerHTML='<div class="sh mv-pasos"><div class="sh-h"><h3>Widgets para el iPhone</h3><button type="button" class="ic" data-close aria-label="Cerrar">×</button></div>'+
+    '<p class="aviso">Pasos y días de entrenamiento en tu pantalla de inicio o de bloqueo. Una web no puede poner widgets, así que los muestra Scriptable, una app gratis. Se arma una sola vez:</p>'+
+    '<ol>'+
+    '<li>Instalá <a href="https://apps.apple.com/app/id1405459188" target="_blank" rel="noopener" style="color:inherit">Scriptable</a> desde el App Store.</li>'+
+    '<li>Tocá <b>Copiar script</b> acá abajo. En Scriptable tocá <b>+</b>, pegalo y ponele de nombre <code>Nafta</code>.</li>'+
+    '<li>Tocá <b>Copiar key de Hevy</b>, volvé a Scriptable y dale ▶ al script: te la pide una vez y la guarda en el llavero del teléfono.</li>'+
+    '<li>En Atajos, duplicá <code>'+esc(ATAJO)+'</code> y llamalo <code>Nafta Widget</code>. Borrá la última acción (Abrir URL o Copiar al portapapeles) y en su lugar poné <b>Run Script</b> de Scriptable, con el script <code>Nafta</code> y el Texto final como parámetro.</li>'+
+    '<li>En Atajos › Automatización, creá una de tipo <b>App</b>: cuando se abre una app que usás seguido, ejecutar <code>Nafta Widget</code> de inmediato. Así los pasos se actualizan solos. Salud no se puede leer con el teléfono bloqueado, por eso conviene más que una hora fija.</li>'+
+    '<li>Agregá el widget de Scriptable en tu pantalla. Mantenelo apretado, <b>Editar widget</b>, elegí el script <code>Nafta</code> y en Parameter escribí <code>pasos</code> o <code>entreno</code>. Si lo dejás vacío, el mediano y el grande muestran los dos.</li>'+
+    '</ol>'+
+    '<p class="aviso" id="mvWAv" role="status" hidden></p>'+
+    '<div class="mv-acc"><button class="btn pri" id="mvWCop" type="button">Copiar script</button><button class="btn" id="mvWKey" type="button" style="grid-column:1/-1">Copiar key de Hevy</button></div>'+
+    '</div>';
+  document.body.appendChild(w);
 
   $("mvCal").onclick=$("mvMano").onclick=abrirAjustes;
   $("mvBadge").onclick=$("mvComo").onclick=function(){$("dAtajo").showModal()};
   $("mvPegar").onclick=pegar;
+  $("mvWid").onclick=abrirWidgets;
+  $("mvWCop").onclick=function(){
+    if(!guion){avisoW("Todavía no bajé el script. Revisá la conexión y probá de nuevo.",true);bajarGuion();return}
+    copiar(guion.replace(/const META_PASOS = \d+;/,"const META_PASOS = "+(P.meta||10000)+";"),"Script copiado. Pegalo en Scriptable.");
+  };
+  $("mvWKey").onclick=function(){
+    var a=lsGet("ajustes"),k=a&&a.hevy;
+    if(k)copiar(k,"Key copiada. Pegala cuando Scriptable te la pida.");
+    else avisoW("No tenés la key de Hevy cargada en Ajustes.",true);
+  };
   $("fMov").onsubmit=function(ev){
     ev.preventDefault();
     var m=n($("mvIMeta").value),a=n($("mvIAlt").value),p=n($("mvIPaso").value),h=n($("mvIHoy").value);
@@ -218,6 +244,16 @@ function abrirAjustes(){
   var dd=P.dias[hoy()];
   $("mvIMeta").value=P.meta||10000;$("mvIAlt").value=altura()||"";$("mvIPaso").value=P.paso||"";$("mvIHoy").value=dd?dd.n:"";
   $("dMov").showModal();
+}
+/* El script se baja al abrir la guía: Safari solo deja copiar en el mismo toque, sin esperar a la red. */
+var guion="";
+async function bajarGuion(){
+  try{var r=await fetch("nafta-widget.js",{cache:"no-cache"});if(r.ok)guion=await r.text()}catch(e){}
+}
+function abrirWidgets(){avisoW("");$("dWid").showModal();if(!guion)bajarGuion()}
+function avisoW(t,err){var a=$("mvWAv");a.textContent=t;a.className="aviso"+(err?" err":"");a.hidden=!t}
+async function copiar(t,ok){
+  try{await navigator.clipboard.writeText(t);avisoW(ok)}catch(e){avisoW("No pude copiar. Dale permiso al portapapeles y probá de nuevo.",true)}
 }
 function aviso(t,err){var a=$("mvAviso");if(!t){a.hidden=true;return}a.textContent=t;a.className="aviso"+(err?" err":"");a.hidden=false}
 async function pegar(){
